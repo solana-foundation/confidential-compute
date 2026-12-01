@@ -28,4 +28,4 @@ jobs:
         run: just test-and-benchmark
 
       - name: Report compute units
-        uses: solana-developers/github-actions/cu-benchmark@e846103a578b3170a9a14824bcdf38d5dcf59ac0 # between v0.2.10 and v0.2.11; no tag at this SHA
+        uses: solana-developers/github-actions/cu-benchmark@6bcbc3dc23b8b4e371148875086c40480193e745 # between v0.2.10 and v0.2.11; no tag at this SHA
