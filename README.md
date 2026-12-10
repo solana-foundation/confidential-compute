@@ -18,8 +18,6 @@ The baseline also has a mutable AMD P-384 field. upstream PR #226 (#173) restric
 
 This file is the root documentation for the Solana Confidential Compute repository. The grant closeout narrative is in [docs/milestones/grant-closeout-dossier.md](docs/milestones/grant-closeout-dossier.md).
 
-The [Terraform and manual demo guide](deploy/gcp/README.md) describes an optional GCP demo that the operator runs. The required inputs select native AMD SEV-SNP or a Confidential Space launcher workload. The guide documents local verification and the current limits. Provisioning is billable and is not tested against GCP.
-
 | Item | Value |
 | :--- | :--- |
 | Repository | [solana-foundation/confidential-compute](https://github.com/solana-foundation/confidential-compute) |
@@ -667,7 +665,7 @@ Consumer helpers also check these items:
 
 The low-level helper also re-derives the PDA. Registration derives the Unix deadline independently of the slot duration. It also caps GCP sessions at JWT expiry.
 
-The sources are [verifier state](programs/solana-confidential-compute-verifier/src/state.rs), [deadline construction](programs/solana-confidential-compute-verifier/src/processor.rs) (`session_unix_deadline`), [CPI validation](crates/solana-confidential-compute-cpi/src/lib.rs) (`assert_attestation_signer`), [zero-copy adapter](crates/solana-confidential-compute-cpi/src/anchor.rs), and [TypeScript decoder](sdks/typescript/src/index.ts). These source contracts do not establish deployment or fresh hardware/SBF evidence.
+The sources are [verifier state](programs/solana-confidential-compute-verifier/src/state.rs), [deadline construction](programs/solana-confidential-compute-verifier/src/processor.rs) (`session_unix_deadline`), [CPI validation](crates/solana-confidential-compute-cpi/src/lib.rs) (`assert_attestation_signer`), and [TypeScript decoder](sdks/typescript/src/index.ts). These source contracts do not establish deployment or fresh hardware/SBF evidence.
 
 ### Backend measurement governance
 
