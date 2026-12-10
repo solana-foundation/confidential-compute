@@ -39,7 +39,6 @@ mock-crypto = []
 test-bpf = []
 
 [dev-dependencies]
-solana-confidential-compute-sidecar = { path = "../../bins/solana-confidential-compute-sidecar" }
 # Decodes the `Program data:` log lines that replace `sol_log_data` stubs on SBF.
 base64 = "0.23"
 borsh = { version = "1.5", features = ["derive"] }
@@ -53,9 +52,6 @@ solana-compute-budget-interface = "3.1"
 solana-message = "4.6"
 solana-packet = "4.4"
 solana-confidential-compute-core = { workspace = true, features = ["std"] }
-# Client-side instruction builders and PDA derivations, so the SBF harnesses
-# exercise the path a real caller takes rather than a hand-packed copy of it.
-solana-confidential-compute-sdk = { workspace = true }
 solana-confidential-compute-crypto = { workspace = true, features = ["std"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
