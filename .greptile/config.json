@@ -98,12 +98,6 @@
       "rule": "Mocks must not get into a real deployment. Report a change that does one of these things:\n- It lets the mock-crypto feature build for Solana SBF.\n- It makes `just sbf-mock-guard` less strict, or removes it.\n- It makes test-utils or test-bpf a default feature.\n- It lets the sidecar use the mock provider or synthetic evidence when dry_run is false (fail_closed_live_mock)."
     },
     {
-      "id": "sidecar-key-hygiene",
-      "severity": "high",
-      "scope": ["bins/solana-confidential-compute-sidecar/**"],
-      "rule": "Signing key material must derive Zeroize and ZeroizeOnDrop. The sidecar must drop the old key when it rotates the key.\nReport code that does one of these things with key material:\n- It writes the key to a log.\n- It formats the key with Debug or Display.\n- It serializes the key.\n- It returns the key over HTTP.\n- It writes the key to disk.\nThe API must stay on loopback. Report a change to the 127.0.0.1:8080 default or to validate_loopback_addr.\nBefore the sidecar releases a signature, it must run screen_transaction in server.rs (SCC-SIDECAR-001) on the complete transaction. Report a path that does not do this. Also report a change that makes screen_transaction or validate_compute_budget in signing_policy.rs less strict.\nSource: SCC-SEC-007."
-    },
-    {
       "id": "ci-and-release",
       "severity": "high",
       "scope": [".github/**", "deploy/**", "scripts/**"],

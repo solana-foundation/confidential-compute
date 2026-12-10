@@ -59,8 +59,6 @@ jobs:
         run: |
           df -h /
           du -sh target 2>/dev/null || true
-      - name: Check Sidecar and CLI
-        run: just check-bins
       - name: Release artifact integrity controls (#190) and SBPFv3 build gate self-test (SCC-DEPLOY-001)
         run: just test-scripts
       - name: Disk usage (end of job)

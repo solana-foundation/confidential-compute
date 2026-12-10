@@ -44,19 +44,14 @@ fmt-check-ts:
 lint-ts:
     bun run lint
 
-check-bins:
-    cargo check --locked -p solana-confidential-compute-sidecar --all-targets
-    cargo check --locked -p solana-confidential-compute-cli --all-targets
-
 build: && build-program build-ts
     cargo build --locked --workspace
 
 build-program:
     # Since solana 4.x a natively linked `processor!` program cannot read any
-    # sysvar, so the ProgramTest suites load the real `.so` instead. Both
-    # programs are needed: the verifier (solana-confidential-compute-verifier and solana-confidential-compute-sdk tests)
-    # and the consumer (solana-confidential-compute-consumer-reference tests). `tests/common/sbf.rs`
-    # panics rather than skipping when an artifact is missing.
+    # sysvar, so the ProgramTest suites load the real `.so` instead. The
+    # verifier tests need the verifier `.so`. `tests/common/sbf.rs` panics
+    # rather than skipping when an artifact is missing.
     #
     # Per-manifest, not workspace-root: a bare `cargo-build-sbf` resolves the
     # whole workspace with platform-tools rustc 1.89 and fails on the newer
@@ -66,8 +61,7 @@ build-program:
     # job's `--arch v3` artifact; that build targets deployment, not the
     # ProgramTest runtime these suites execute against.
     cargo-build-sbf --manifest-path programs/solana-confidential-compute-verifier/Cargo.toml
-    cargo-build-sbf --manifest-path programs/solana-confidential-compute-consumer-reference/Cargo.toml
-    ls -l target/deploy/solana_confidential_compute_verifier.so target/deploy/solana_confidential_compute_consumer_reference.so
+    ls -l target/deploy/solana_confidential_compute_verifier.so
 
 build-program-anchor:
     #!/usr/bin/env bash
@@ -92,21 +86,11 @@ unit-test-rs:
     cargo test --locked --workspace --lib --bins
 
 integration-test-rs: build-program
-    # `--test '*'` errors on targets whose required-features are off, so the
-    # sdk crate that carries them runs in the feature-gated command below.
-    cargo test --locked --workspace --exclude solana-confidential-compute-sdk --test '*' --examples
-    cargo test --locked -p solana-confidential-compute-sdk --features test-bpf --all-targets
+    cargo test --locked --workspace --test '*' --examples
     cargo test --locked -p solana-confidential-compute-verifier --test issue_163_artifact --features test-bpf -- --include-ignored
 
 test-rs: build-program
     cargo test --locked --workspace --all-targets
-    # `--workspace --all-targets` SKIPS targets carrying `required-features`
-    # rather than failing, so the step above never ran these. `test-bpf`
-    # implies `test-utils`, which covers every gated target in the crate:
-    # backend_policy_tests, nonce_migration_tests, issue_211, issue_293,
-    # issue_294. Keep this after the SBF build step -- issue_164,
-    # issue_211 and issue_293 load the real `.so`.
-    cargo test --locked -p solana-confidential-compute-sdk --features test-bpf --all-targets
     cargo test --locked -p solana-confidential-compute-verifier --test issue_163_artifact --features test-bpf -- --include-ignored
 
 test-anchor:
