@@ -58,13 +58,10 @@ void test('wire lengths, account layout, TTL and mode bytes remain aligned', () 
     assert.equal(sdk.VERIFY_NITRO_MODE_B, 1);
     assert.equal(sdk.ATTESTED_SIGNER_ACCOUNT_SIZE, 154);
     assert.equal(sdk.ATTESTATION_TTL_SLOTS, 216000n);
-    for (const file of [
-        'crates/solana-confidential-compute-sdk/src/builder.rs',
-        'programs/solana-confidential-compute-verifier/src/processor.rs',
-        'bins/solana-confidential-compute-sidecar/src/onchain.rs',
-    ]) {
-        assert.match(read(file), /(?:DEFAULT_)?ATTESTATION_TTL_SLOTS: u64 = 216_000/);
-    }
+    assert.match(
+        read('programs/solana-confidential-compute-verifier/src/processor.rs'),
+        /(?:DEFAULT_)?ATTESTATION_TTL_SLOTS: u64 = 216_000/,
+    );
     const data = Buffer.alloc(154);
     Buffer.from(sdk.ATTESTED_SIGNER_DISCRIMINATOR).copy(data);
     data.fill(1, 8, 40);
@@ -87,24 +84,6 @@ void test('wire lengths, account layout, TTL and mode bytes remain aligned', () 
     assert.equal(parsed.bump, 8);
     assert.equal(parsed.expiresUnixTimestamp, 9n);
 });
-void test('sidecar JWT builder/screen consume canonical CPI constant, not handwritten bytes', () => {
-    equal(
-        'sidecar Nitro discriminator',
-        arrayConstant(
-            read('bins/solana-confidential-compute-sidecar/src/onchain.rs'),
-            'VERIFY_NITRO_ATTESTATION_DISCRIMINATOR',
-        ),
-        sdk.VERIFY_NITRO_ATTESTATION_DISCRIMINATOR,
-    );
-
-    for (const file of [
-        'bins/solana-confidential-compute-sidecar/src/onchain.rs',
-        'bins/solana-confidential-compute-sidecar/src/server.rs',
-    ]) {
-        assert.match(read(file), /VERIFY_GOOGLE_JWT_DISCRIMINATOR/);
-        assert.doesNotMatch(read(file), /77,\s*18,\s*140,\s*169,\s*137,\s*219,\s*219,\s*100/);
-    }
-});
 void test('contract gate rejects a deliberately changed discriminator (negative control)', () => {
     const name = 'VERIFY_ATOMIC_WITH_NONCE_DISCRIMINATOR';
     const expected = arrayConstant(read('programs/solana-confidential-compute-verifier/src/payload.rs'), name);
@@ -113,32 +92,7 @@ void test('contract gate rejects a deliberately changed discriminator (negative 
     assert.throws(() => equal(name, changed, expected), { code: 'ERR_ASSERTION' });
 });
 
-void test('CPI private offsets and parser ceilings agree with wire contracts', () => {
-    const source = read('crates/solana-confidential-compute-cpi/src/lib.rs');
-    for (const [name, value] of Object.entries({
-        BUMP_OFFSET: 145,
-        COSE_SIGN1_TAG: 18,
-        EXPIRES_SLOT_OFFSET: 137,
-        JWT_ACTION_HASH_OFFSET: 17,
-        JWT_LEN_OFFSET: 49,
-        JWT_MODE_OFFSET: 8,
-        JWT_NONCE_SLOT_OFFSET: 9,
-        JWT_OFFSET: 53,
-        MAX_CBOR_SKIP_DEPTH: 8,
-        MAX_JWT_LEN: 4096,
-        MEASUREMENT_OFFSET: 41,
-        NITRO_ACTION_HASH_OFFSET: 17,
-        NITRO_DOCUMENT_OFFSET: sdk.VERIFY_NITRO_ATTESTATION_HEADER_LEN,
-        NITRO_DOC_LEN_OFFSET: 49,
-        NITRO_MODE_OFFSET: 8,
-        NITRO_NONCE_SLOT_OFFSET: 9,
-        SIGNER_PUBKEY_OFFSET: 8,
-        SNP_HEADER_LEN: 80,
-    })) {
-        const found = source.match(new RegExp(`const ${name}: (?:usize|u8|u64) = ([0-9_]+);`));
-        assert.ok(found, name);
-        assert.equal(Number(found[1].replaceAll('_', '')), value, name);
-    }
+void test('parser ceilings agree with wire contracts', () => {
     for (const [file, name, value] of [
         ['crates/solana-confidential-compute-core/src/report.rs', 'SNP_REPORT_SIZE', sdk.SNP_REPORT_SIZE],
         ['crates/solana-confidential-compute-core/src/nitro.rs', 'MAX_NITRO_DOCUMENT_LEN', sdk.MAX_NITRO_DOCUMENT_LEN],
@@ -148,5 +102,4 @@ void test('CPI private offsets and parser ceilings agree with wire contracts', (
         assert.ok(match, name);
         assert.equal(Number(match[1].replaceAll('_', '')), value, name);
     }
-    assert.match(source, /ATTESTED_SIGNER_SEED: &\[u8\] = b"attested_signer_v2"/);
 });

@@ -24,11 +24,6 @@
       ]
     },
     {
-      "path": "docs/intent/confidential-compute-sidecar-specs.md",
-      "description": "Sidecar specification: key handling, loopback API and attestation backends.",
-      "scope": ["bins/solana-confidential-compute-sidecar/**"]
-    },
-    {
       "path": "CLAUDE.md",
       "description": "Known problems and conventions for persons and agents that change the code."
     },

@@ -89,4 +89,4 @@ New PDAs allocate through System Program `create_account`, funded by `payer`. Th
 - [TypeScript SDK](/integration/typescript-sdk/)
 
 
-Mode A source contract: [CPI API and V2 layout](https://github.com/solana-foundation/confidential-compute/blob/main/crates/solana-confidential-compute-cpi/README.md#2-mode-a-account), [production helper](https://github.com/solana-foundation/confidential-compute/blob/main/crates/solana-confidential-compute-cpi/src/lib.rs), and [zero-copy validation](https://github.com/solana-foundation/confidential-compute/blob/main/crates/solana-confidential-compute-cpi/src/anchor.rs). The examples pin AMD; choose the expected platform for your own workload. Both slot and exclusive Unix deadlines apply.
+Mode A source contract: [CPI API and V2 layout](https://github.com/solana-foundation/confidential-compute/blob/main/crates/solana-confidential-compute-cpi/README.md#2-mode-a-account), and [production helper](https://github.com/solana-foundation/confidential-compute/blob/main/crates/solana-confidential-compute-cpi/src/lib.rs). The examples pin AMD; choose the expected platform for your own workload. Both slot and exclusive Unix deadlines apply.
