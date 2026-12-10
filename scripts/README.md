@@ -1,14 +1,13 @@
 # Scripts
 
-Build gate, Nitro probe, and Devnet smoke harness. Tag `v1.0.0`.
+Build gate and Nitro probe. Tag `v1.0.0`.
 
 | Script | Role |
 | :--- | :--- |
 | [`build-sbpfv3.sh`](build-sbpfv3.sh) | Build `programs/solana-confidential-compute-verifier` as SBPFv3 and check the ELF header. `@spec SCC-DEPLOY-001`. |
 | [`run_nitro_hardware_probe.sh`](run_nitro_hardware_probe.sh) | Capture an NSM document on an EC2 Nitro host. `@spec SCC-NITRO-001`. |
-| [`smoke_test_devnet.ts`](smoke_test_devnet.ts) | Devnet `verify_nitro_attestation` Mode A smoke test. `@spec SCC-PERF-001`. |
 
-Python 3 is required by the ELF parser and by the vsock receiver. The smoke harness needs Bun or Node, plus `sdks/typescript` dependencies. The probe needs Docker and the Nitro CLI on the EC2 host.
+Python 3 is required by the ELF parser and by the vsock receiver. The probe needs Docker and the Nitro CLI on the EC2 host.
 
 ---
 
@@ -80,22 +79,3 @@ It builds a static NSM probe, packages `nitro-probe.eif`, listens on `AF_VSOCK` 
 - `/tmp/nitro_attestation_hardware.b64`
 
 The closeout capture was 4,552 bytes. Operator steps are in [`docs/hardware-testing-runbook.md`](../docs/hardware-testing-runbook.md).
-
----
-
-## 4. `smoke_test_devnet.ts`
-
-```bash
-NODE_PATH=sdks/typescript/node_modules bun scripts/smoke_test_devnet.ts
-```
-
-Payer file: `PAYER_KEYPAIR_PATH`, then `SOLANA_KEYPAIR_PATH`, then `~/.config/solana/id.json`.
-
-The harness does four checks:
-
-1. Initialize `PolicyRegistry` when the account is absent.
-2. Build a Mode B transaction around a raw 1,184-byte report. `PacketTooLargeError` must fire. The transaction is not sent.
-3. Reject an 8,192-byte Nitro document locally against the 1,232-byte packet cap.
-4. Submit `verify_nitro_attestation` Mode A (`mode = 0`) with `SetComputeUnitLimit(550000)`. A landed `Custom(2)` is a successful fail-closed run. Compute must stay at or under 550,000 CU.
-
-Recorded v1.0.0 signature: [`2iEc1eAmyfu2QzgGjSuSEbCs28egC2z8rn9WLgcjbAZZ1mqmFbdNDhWoXHHZQSwkWHvS4W9ZZRURctnEkEQgbuuH`](https://explorer.solana.com/tx/2iEc1eAmyfu2QzgGjSuSEbCs28egC2z8rn9WLgcjbAZZ1mqmFbdNDhWoXHHZQSwkWHvS4W9ZZRURctnEkEQgbuuH?cluster=devnet). Slot 505,980,579. Verifier log: `consumed 8122 of 549850 compute units`, then `custom program error: 0x2`. Transaction meta: 8,272 CU.
