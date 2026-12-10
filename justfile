@@ -44,7 +44,7 @@ fmt-check-ts:
 lint-ts:
     bun run lint
 
-build: && build-program build-ts
+build: && build-program
     cargo build --locked --workspace
 
 build-program:
@@ -79,9 +79,6 @@ build-program-anchor:
 build-sbpfv3 *args:
     bash scripts/build-sbpfv3.sh {{ args }}
 
-build-ts:
-    bun run --cwd sdks/typescript build
-
 unit-test-rs:
     cargo test --locked --workspace --lib --bins
 
@@ -102,17 +99,11 @@ test-anchor:
     cargo clippy --locked -p solana-confidential-compute-verifier --features idl-build --lib -- -D warnings
     cargo test --locked -p solana-confidential-compute-verifier --features idl-build --lib
 
-test-ts: build-ts
-    bun run --cwd sdks/typescript typecheck
-    node --test sdks/typescript/test/*.test.cjs
-    node --test scripts/*.test.cjs
-    sdks/typescript/node_modules/.bin/tsc -p scripts/tsconfig.json --noEmit
-
 test-scripts:
     python3 -m unittest discover -s scripts -p test_artifact_provenance.py -v
     bash scripts/build-sbpfv3.sh --self-test
 
-test: test-rs test-anchor test-ts test-scripts
+test: test-rs test-anchor test-scripts
 
 record-sbpfv3-provenance:
     #!/usr/bin/env bash

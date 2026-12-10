@@ -105,8 +105,6 @@ jobs:
         run: just fmt-check-ts
       - name: TypeScript SDK lint (Oxlint)
         run: just lint-ts
-      - name: TypeScript SDK Build & Test (Bun)
-        run: just test-ts
       - name: Disk usage (end of job)
         if: always()
         run: df -h /

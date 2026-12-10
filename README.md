@@ -162,7 +162,7 @@ Workspace members are `crates/*`, `programs/*`, and `bins/*`. Host binaries enab
 | [`bins/solana-confidential-compute-sidecar`](bins/solana-confidential-compute-sidecar/README.md) | Enclave signing daemon. The modes are `amd-sev-snp`, `aws-nitro`, `gcp-confidential-space`, `nvidia-gpu`, `intel-tdx`, and `mock`. The default bind address is `127.0.0.1:8080`. The default is `DRY_RUN=true`. |
 | [`sdks/typescript`](sdks/typescript/README.md) | TypeScript client `@solana/confidential-compute`. Run the tests from this directory. |
 | [`SECURITY.md`](SECURITY.md) | Threat model, trust boundaries, `@spec SCC-SEC-*` invariants, and auditor verification commands. |
-| [`scripts/`](scripts/README.md) | Operational and verification scripts: SBPFv3 compiler gate (`build-sbpfv3.sh`), AWS Nitro hardware probe (`run_nitro_hardware_probe.sh`), and Devnet smoke harness (`smoke_test_devnet.ts`). |
+| [`scripts/`](scripts/README.md) | Operational and verification scripts: SBPFv3 compiler gate (`build-sbpfv3.sh`) and AWS Nitro hardware probe (`run_nitro_hardware_probe.sh`). |
 | [`docs/`](docs/) | High-level design, `@spec` catalog, hardware runbooks, hardware verification proofs (`docs/verification/`), gate reports, closeout dossier. |
 | `fixtures/` | Committed hardware artifacts (Milan SNP report, Milan VCEK, Nitro NSM response, Nitro COSE document). |
 | [`docs-site/`](docs-site/README.md) | Local Astro Starlight documentation site. Run it locally with `bun run dev`. |
@@ -532,12 +532,6 @@ bash scripts/build-sbpfv3.sh
 solana program deploy target/deploy/solana_confidential_compute_verifier.so
 ```
 
-Run the smoke harness:
-
-```bash
-NODE_PATH=sdks/typescript/node_modules bun scripts/smoke_test_devnet.ts
-```
-
 ### 6.3 NVIDIA demo status
 
 `scripts/demo_nvidia_h100.ts` exits before any RPC or transaction. The previous script generated a local key. It submitted a public placeholder measurement. Its transactions demonstrated allowlist membership. The transactions had no NVIDIA hardware identity, no authenticated CPU/GPU binding, and no confidential inference. Its historical success output and transaction links do not count as genuine GPU enrollment.
@@ -598,8 +592,6 @@ just --list    # every recipe
 Toolchain versions are pinned in `rust-toolchain.toml`, `.nvmrc`, the `packageManager` field of each `package.json`, and the `justfile` variables (`cargo-build-sbf` 4.2.0, platform-tools v1.56).
 
 `cargo test --workspace` on this tree reports 279 passed, 0 failed, and 1 ignored (`test_cu_benchmarks_live_sbf`). `cargo clippy --workspace --all-targets -- -D warnings` reports zero warnings.
-
-For the TypeScript SDK, `just test-ts` runs `tsc` and type-checks the SDK. It then runs `node --test` on `sdks/typescript/test/*.test.cjs`.
 
 For the documentation site (Astro Starlight), `just install-ts` installs its dependencies. To preview or build the technical documentation site locally, run these commands:
 
