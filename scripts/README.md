@@ -1,6 +1,6 @@
 # Scripts
 
-Build gate and Nitro probe. Tag `v1.0.0`.
+Build gate and Nitro probe.
 
 | Script | Role |
 | :--- | :--- |
